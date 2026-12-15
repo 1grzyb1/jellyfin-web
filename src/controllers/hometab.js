@@ -4,6 +4,7 @@ import focusManager from '../components/focusManager';
 import homeSections from '../components/homesections/homesections';
 import '../elements/emby-itemscontainer/emby-itemscontainer';
 import ServerConnections from '../components/ServerConnections';
+import TorrentSearch from '../components/torrentsearch/torrentsearch';
 
 class HomeTab {
     constructor(view, params) {
@@ -11,9 +12,12 @@ class HomeTab {
         this.params = params;
         this.apiClient = ServerConnections.currentApiClient();
         this.sectionsContainer = view.querySelector('.sections');
+        this.torrentSearch = new TorrentSearch(view.querySelector('.torrentSearch'), this.apiClient);
         view.querySelector('.sections').addEventListener('settingschange', onHomeScreenSettingsChanged.bind(this));
     }
     onResume(options) {
+        this.torrentSearch.resume();
+
         if (this.sectionsRendered) {
             const sectionsContainer = this.sectionsContainer;
 
@@ -42,6 +46,7 @@ class HomeTab {
             });
     }
     onPause() {
+        this.torrentSearch.pause();
         const sectionsContainer = this.sectionsContainer;
 
         if (sectionsContainer) {
@@ -49,6 +54,8 @@ class HomeTab {
         }
     }
     destroy() {
+        this.torrentSearch.destroy();
+        this.torrentSearch = null;
         this.view = null;
         this.params = null;
         this.apiClient = null;
